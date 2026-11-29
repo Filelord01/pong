@@ -4,6 +4,8 @@
 const int WIDTH = 800;
 const int HEIGHT = 450;
 
+const Vector2 PaddleBaseSize = (Vector2){10,60};
+
 Color BgColor = (Color){0,0,0};
 
 typedef struct{
@@ -16,34 +18,41 @@ void PADDLE_draw(Paddle *paddle) {
     DrawRectangleV(paddle->position, paddle->size, WHITE);
 };
 
-Paddle PADDLE_new(Vector2 size){
+Paddle PADDLE_new(Vector2 start_position){
     Paddle new_paddle;
-    new_paddle.size = size;
-    new_paddle.position = (Vector2){WIDTH-20,(HEIGHT-new_paddle.size.y)/2.0 };
+    new_paddle.size = PaddleBaseSize;
+    new_paddle.position = start_position ;
     new_paddle.speed = 100;
     return new_paddle;
 };
 
 int main() {
     InitWindow(WIDTH, HEIGHT, "Pong Game");
-    Paddle player = PADDLE_new((Vector2){10,60});
+    Paddle player1 = PADDLE_new((Vector2){WIDTH-20,(HEIGHT-PaddleBaseSize.y)/2.0 });
+    Paddle player2 = PADDLE_new((Vector2){20,(HEIGHT-PaddleBaseSize.y)/2.0});
 
-    float movement_dir = 0;
+    float p1_dir = 0;
+    float p2_dir = 0;
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
 
         // read inputs
-        if (IsKeyDown(KEY_S)) movement_dir = 1;
-        else if (IsKeyDown(KEY_W)) movement_dir = -1;
-        else movement_dir =0;
+        if (IsKeyDown(KEY_DOWN)) p1_dir = 1;
+        else if (IsKeyDown(KEY_UP)) p1_dir = -1;
+        else p1_dir =0;
+        player1.position.y += p1_dir * player1.speed * dt ;
 
-        player.position.y += movement_dir * player.speed * dt ;
+        if (IsKeyDown(KEY_S)) p2_dir = 1;
+        else if (IsKeyDown(KEY_W)) p2_dir = -1;
+        else p2_dir =0;
+        player2.position.y += p2_dir * player2.speed * dt ;
 
         BeginDrawing();
             DrawFPS(0, 0);
             ClearBackground(BgColor);
-            PADDLE_draw(&player);
+            PADDLE_draw(&player1);
+            PADDLE_draw(&player2);
         EndDrawing();
     }
     return 0;
